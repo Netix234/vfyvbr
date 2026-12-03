@@ -27,7 +27,7 @@ async function renderGal(s){const els=document.querySelectorAll('.gal');if(!els.
 const cl=s.colors.split(','),urls=[...up.map(p=>p.src),...s.photos.split('\n').map(x=>x.trim()).filter(Boolean)];
 els.forEach(el=>el.innerHTML=urls.length?urls.map((u,i)=>`<figure class="ph rv" style="transition-delay:${(i%3)*.12}s"><img src="${esc(u)}" alt="Маникюр, работа ${i+1}" loading="lazy" decoding="async" onload="this.classList.add('ld')" onerror="this.closest('figure').classList.add('nf');this.remove()"><span class="nl" style="--c:${esc(cl[i%cl.length].trim())}"></span></figure>`).join(''):'<p class="empty">Фото работ скоро появятся.</p>')}
 const svcHTML=(s,n)=>s.services.slice(0,n||99).map(x=>`<div class="svc rv"><div><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p></div><div class="pr"><b>${esc(x.price)}</b><small>${esc(x.time)}</small></div></div>`).join('');
-const pages=[['index.html','Главная'],['services.html','Услуги и цены'],['booking.html','Запись']];
+const pages=[['index.html','Главная'],['services.html','Услуги и цены'],['experience.html','3D-процесс'],['booking.html','Запись']];
 const cur=location.pathname.split('/').pop()||'index.html';
 function reveal(){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.15});document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el))}
 async function init(){

@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D-процесс маникюра</title><meta name="description" content="Интерактивный 3D-тур: как создаётся маникюр, и онлайн-запись."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body class="x3">
+<div id="scroll" style="height:850vh"></div>
+<canvas id="c3" role="img" aria-label="3D-сцена: процесс создания маникюра"></canvas>
+<div class="hud" id="hud">
+<div class="dots" id="dots"></div><div class="sw" id="sw" aria-label="Цвет лака"></div>
+<div class="hint" id="hint">Крутите колесо мыши или листайте вниз</div>
+<form class="bk" id="bk"><h3>Онлайн-запись</h3>
+<label>Услуга<select name="service" id="bsel"></select></label>
+<div class="two"><label>Имя<input name="name" required></label><label>Телефон<input name="phone" type="tel" required></label></div>
+<div class="two"><label>Дата<input name="date" id="bdate" type="date" required></label><label>Время<input name="time" type="time" required></label></div>
+<button class="btn" type="submit">Записаться</button>
+<div class="msg" id="bok" role="status">Спасибо! Заявка отправлена, мы свяжемся с вами.</div><div class="msg" id="ber" role="alert">Не удалось отправить. Позвоните нам.</div></form>
+</div>
+<div id="fb" class="card" hidden style="position:fixed;inset:30% 8% auto;z-index:5;color:#3A1230">Ваш браузер не поддерживает 3D. <a href="booking.html">Перейти к обычной записи</a></div>
+<script src="config.js"></script><script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="scene3d.js"></script>
+</body></html>
