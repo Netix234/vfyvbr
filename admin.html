@@ -1,0 +1,38 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Студия маникюра</title><meta name="description" content="Студия маникюра: гель-лак, наращивание, дизайн. Онлайн-запись."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body class="adm" id="adm"><div class="wrap" style="padding:40px 0 80px">
+<div style="display:flex;justify-content:space-between;align-items:center"><a class="logo" href="index.html">← На сайт</a><button class="mini" id="out" hidden>Выйти</button></div>
+<div id="lg" class="box" style="max-width:420px;margin:80px auto"><h2 style="font-size:2.2rem;margin-bottom:20px">Админ-панель</h2><form id="lf"><label>Email (если Firebase)<input id="em" type="email"></label><label>Пароль<input id="pw" type="password" required></label><button class="btn">Войти</button><div class="msg" id="le">Неверные данные</div></form><p style="margin-top:14px;font-size:.85rem;opacity:.7">Демо-режим: пароль «admin» (меняется в config.js).</p></div>
+<div id="ap" hidden><div class="tabs"><button class="on" data-t="o">Заявки</button><button data-t="c">Контент</button><button data-t="s">Услуги</button><button data-t="p">Фото работ</button></div>
+<div id="o"><div class="kpi" id="kpi"></div><div class="box scroll"><table><thead><tr><th>Клиент</th><th>Услуга</th><th>Дата</th><th>Статус</th><th></th></tr></thead><tbody id="tb"></tbody></table><p id="emp" style="padding:20px;opacity:.6" hidden>Заявок пока нет.</p></div></div>
+<div id="c" hidden><div class="box"><form id="cf"></form></div></div>
+<div id="p" hidden><div class="box"><h3>Фото ваших работ</h3><p style="margin:10px 0 18px">Выберите фото — они автоматически уменьшатся и появятся в разделе «Наши работы» на сайте.</p><label class="btn" style="cursor:pointer;justify-self:start">+ Загрузить фото<input id="pf" type="file" accept="image/*" multiple hidden></label><div class="msg" id="pm" style="margin-top:16px"></div><div class="gal" id="pg" style="margin-top:30px"></div></div></div>
+<div id="s" hidden><div class="box"><div id="sl"></div><div class="row"><button class="mini" id="add">+ Добавить услугу</button><button class="btn" id="ss">Сохранить</button></div><div class="msg" id="sm">Сохранено</div></div></div></div></div>
+<script src="config.js"></script><script src="app.js"></script><script src="fx.js"></script></body></html>
+<script>
+const $=i=>document.getElementById(i),ST={new:['Новая','s-new'],ok:['Подтверждена','s-ok'],done:['Выполнена','s-done'],no:['Отменена','s-no']};
+let site,L=[];
+async function enter(){$('lg').hidden=true;$('ap').hidden=false;$('out').hidden=false;site=await DB.site();await loadO();loadP();fill()}
+async function loadO(){try{L=await DB.list()}catch(e){L=[];alert('Нет доступа к заявкам. Проверьте правила Firebase и вход.')}
+$('kpi').innerHTML=['new','ok','done'].map(k=>'<div><b>'+L.filter(x=>x.status===k).length+'</b>'+ST[k][0]+'</div>').join('');
+$('emp').hidden=L.length>0;
+$('tb').innerHTML=L.map(x=>'<tr><td><b>'+esc(x.name)+'</b><br><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></td><td>'+esc(x.service)+'<br><small>'+esc(x.comment)+'</small></td><td>'+esc(x.date)+'<br>'+esc(x.time)+'</td><td><span class="tag '+ST[x.status][1]+'">'+ST[x.status][0]+'</span><br><select data-id="'+esc(x.id)+'" style="margin-top:8px;padding:6px">'+Object.keys(ST).map(k=>'<option value="'+k+'"'+(k===x.status?' selected':'')+'>'+ST[k][0]+'</option>').join('')+'</select></td><td><button class="mini" data-del="'+esc(x.id)+'">Удалить</button></td></tr>').join('')}
+$('tb').onchange=async e=>{const b=L.find(x=>x.id===e.target.dataset.id);if(b){b.status=e.target.value;await DB.upd(b);loadO()}};
+$('tb').onclick=async e=>{const id=e.target.dataset.del;if(id&&confirm('Удалить заявку?')){await DB.del(id);loadO()}};
+const F=[['brand','Название студии'],['tag','Слоган'],['hero','Заголовок на главной'],['about','О студии','t'],['master','Имя мастера (рядом с телефоном)'],['phone','Телефон'],['address','Адрес'],['hours','Часы работы'],['insta','Ссылка на Instagram'],['photos','Дополнительные фото по ссылкам (по одной в строке)','t'],['heroImg','Фото-фон шапки (ссылка, необязательно)'],['colors','Цвета палитры (HEX через запятую)']];
+function fill(){$('cf').innerHTML=F.map(f=>'<label>'+f[1]+(f[2]?'<textarea name="'+f[0]+'">':'<input name="'+f[0]+'" value="'+esc(site[f[0]])+'">')+(f[2]?esc(site[f[0]])+'</textarea>':'')+'</label>').join('')+'<button class="btn">Сохранить</button><div class="msg" id="cm">Сохранено. Изменения видны на сайте.</div>';rows()}
+$('cf').onsubmit=async e=>{e.preventDefault();Object.assign(site,Object.fromEntries(new FormData(e.target)));try{await DB.saveSite(site);$('cm').classList.add('show')}catch(x){alert('Не удалось сохранить')}};
+function rows(){$('sl').innerHTML=site.services.map((s,i)=>'<div class="er"><input value="'+esc(s.name)+'" placeholder="Название" data-i="'+i+'" data-f="name"><input value="'+esc(s.desc)+'" placeholder="Описание" data-i="'+i+'" data-f="desc"><input value="'+esc(s.price)+'" placeholder="Цена" data-i="'+i+'" data-f="price"><input value="'+esc(s.time)+'" placeholder="Время" data-i="'+i+'" data-f="time"><button class="mini" data-r="'+i+'">✕</button></div>').join('')}
+$('sl').oninput=e=>{const d=e.target.dataset;if(d.f)site.services[d.i][d.f]=e.target.value};
+$('sl').onclick=e=>{if(e.target.dataset.r!==undefined){site.services.splice(e.target.dataset.r,1);rows()}};
+$('add').onclick=()=>{site.services.push({name:'',desc:'',price:'',time:''});rows()};
+$('ss').onclick=async()=>{try{await DB.saveSite(site);$('sm').classList.add('show')}catch(x){alert('Не удалось сохранить')}};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===e.target));['o','c','s','p'].forEach(k=>$(k).hidden=k!==t)};
+async function loadP(){let l=[];try{l=await DB.photos()}catch(e){}
+$('pg').innerHTML=l.length?l.map(p=>'<figure class="ph"><img class="ld" src="'+esc(p.src)+'" alt=""><button class="mini" data-dp="'+esc(p.id)+'">Удалить</button></figure>').join(''):'<p style="opacity:.6">Своих фото пока нет — загрузите первое.</p>'}
+$('pf').onchange=async e=>{const fs=[...e.target.files],m=$('pm');m.classList.add('show');let ok=0;
+for(const f of fs){m.textContent='Загрузка '+(ok+1)+' из '+fs.length+'…';try{await DB.addPhoto(await shrink(f));ok++}catch(x){m.textContent='Не удалось загрузить '+f.name+(fb?'. Проверьте правила Firebase (раздел photos).':' (в демо-режиме мало места в браузере).');await new Promise(r=>setTimeout(r,3000))}}
+m.textContent='Готово, загружено: '+ok;e.target.value='';loadP()};
+$('pg').onclick=async e=>{const id=e.target.dataset.dp;if(id&&confirm('Удалить фото?')){await DB.delPhoto(id);loadP()}};
+$('lf').onsubmit=async e=>{e.preventDefault();try{await DB.login($('em').value,$('pw').value);enter()}catch(x){$('le').classList.add('show')}};
+$('out').onclick=()=>{sessionStorage.removeItem('tok');location.reload()};
+if(sessionStorage.getItem('tok'))enter();
+</script>
